@@ -1078,7 +1078,8 @@ static mount_point_t* add_mount_point(const char* mount_point, Dmod_Context_t* f
         mount_context = init_func(config);
         if(mount_context == NULL)
         {
-            DMOD_LOG_ERROR("Failed to initialize mount context for mount point '%s'\n", mount_point);
+            /* The file system's init says why; the caller (false below) decides if it is an error */
+            DMOD_LOG_VERBOSE("Failed to initialize mount context for mount point '%s'\n", mount_point);
         }
     }
     char* path = (init_func == NULL || mount_context != NULL) ? Dmod_Malloc(strlen(mount_point) + 1) : NULL;
@@ -1443,7 +1444,7 @@ DMOD_INPUT_API_DECLARATION(dmvfs, 1.0, bool, _mount_fs, (const char* fs_name, co
     mount_unlock();
     if(mp_entry == NULL)
     {
-        DMOD_LOG_ERROR("Cannot mount file system '%s'\n", fs_name);
+        DMOD_LOG_VERBOSE("Cannot mount file system '%s'\n", fs_name);
         return false;
     }
 
