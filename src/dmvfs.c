@@ -24,6 +24,7 @@ typedef enum {
     FS_OP_GETC,
     FS_OP_PUTC,
     FS_OP_STAT,
+    FS_OP_STATFS,
     FS_OP_CHMOD,
     FS_OP_UTIME,
     FS_OP_UNLINK,
@@ -112,6 +113,7 @@ static const char* const* const g_fs_op_signatures[FS_OP_COUNT] = {
     [FS_OP_GETC]      = &dmod_dmfsi_getc_sig,
     [FS_OP_PUTC]      = &dmod_dmfsi_putc_sig,
     [FS_OP_STAT]      = &dmod_dmfsi_stat_sig,
+    [FS_OP_STATFS]    = &dmod_dmfsi_statfs_sig,
     [FS_OP_CHMOD]     = &dmod_dmfsi_chmod_sig,
     [FS_OP_UTIME]     = &dmod_dmfsi_utime_sig,
     [FS_OP_UNLINK]    = &dmod_dmfsi_unlink_sig,
@@ -2527,6 +2529,42 @@ DMOD_INPUT_API_DECLARATION(dmvfs, 2.0, int, _stat, (const char* path, dmfsi_stat
     }
     Dmod_Free((void*)abs_path);
     unlock_mutex();
+    return result;
+}
+
+DMOD_INPUT_API_DECLARATION(dmvfs, 1.0, int, _statfs, (const char* path, dmfsi_statfs_t* stat))
+{
+    if (!is_initialized() || path == NULL || stat == NULL)
+        return -EINVAL;
+    if (!lock_mutex())
+        return -EIO;
+
+    const char* abs_path = to_absolute_path(path);
+    if (abs_path == NULL)
+    {
+        unlock_mutex();
+        return -ENOMEM;
+    }
+    mount_point_t* entry = get_mount_point_for_path(abs_path);
+    Dmod_Free((void*)abs_path);
+    if (entry == NULL)
+    {
+        unlock_mutex();
+        return -ENOENT;
+    }
+
+    dmod_dmfsi_statfs_t query = (dmod_dmfsi_statfs_t)get_fs_function(entry, FS_OP_STATFS);
+    if (query == NULL)
+    {
+        unlock_mutex();
+        return -ENOTSUP;
+    }
+
+    dmfsi_context_t context = entry->mount_context;
+    mount_point_acquire(entry);
+    unlock_mutex();
+    int result = query(context, stat);
+    mount_point_release(entry);
     return result;
 }
 

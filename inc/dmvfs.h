@@ -32,6 +32,9 @@ DMOD_BUILTIN_API( dmvfs, 1.0, int, _rename, (const char* oldpath, const char* ne
 DMOD_BUILTIN_API( dmvfs, 1.0, int, _ioctl, (void* fp, int command, void* arg) );
 DMOD_BUILTIN_API( dmvfs, 1.0, int, _sync, (void* fp) );
 DMOD_BUILTIN_API( dmvfs, 2.0, int, _stat, (const char* path, dmfsi_stat_t* stat) );
+#define DMVFS_HAS_STATFS 1
+/** Get allocation statistics on the volume containing path. Returns -ENOTSUP for drivers without statistics. */
+DMOD_BUILTIN_API( dmvfs, 1.0, int, _statfs, (const char* path, dmfsi_statfs_t* stat) );
 DMOD_BUILTIN_API( dmvfs, 1.0, int, _getc, (void* fp) );
 DMOD_BUILTIN_API( dmvfs, 1.0, int, _putc, (void* fp, int c) );
 DMOD_BUILTIN_API( dmvfs, 1.0, int, _chmod, (const char* path, int mode) );
