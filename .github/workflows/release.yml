@@ -11,7 +11,7 @@ jobs:
     permissions:
       contents: read
     container:
-      image: chocotechnologies/dmod:1.0.4
+      image: chocotechnologies/dmod:1.1
     outputs:
       architectures: ${{ steps.list-archs.outputs.architectures }}
     steps:
@@ -49,7 +49,7 @@ jobs:
         arch_name: ${{ fromJson(needs.discover-architectures.outputs.architectures) }}
 
     container:
-      image: chocotechnologies/dmod:1.0.4
+      image: chocotechnologies/dmod:1.1
 
     steps:
       - name: Checkout code
@@ -78,6 +78,7 @@ jobs:
             armv7/cortex-a53) EXPECTED_COMPILER=arm-linux-gnueabihf-gcc ;;
             armv7/*) EXPECTED_COMPILER=arm-none-eabi-gcc ;;
             xtensa/esp32s3) EXPECTED_COMPILER=xtensa-esp32s3-elf-gcc ;;
+            riscv32/*) EXPECTED_COMPILER=riscv32-esp-elf-gcc ;;
             *) echo "Unsupported architecture: ${{ matrix.arch_name }}"; exit 1 ;;
           esac
           C_COMPILER=$(sed -n 's/^CMAKE_C_COMPILER:[^=]*=//p' "build_$ARCH_DIR_NAME/CMakeCache.txt")
