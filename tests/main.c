@@ -491,8 +491,14 @@ bool test_mount_reports(void)
         return false;
     }
 
+    // Only a file system that keeps the reports (testfs) can tell what it got: for any other one (dmramfs, dmffs...) the
+    // ioctl is unknown and there is nothing to check
+    if (!read_mount_log(log)) {
+        TEST_SKIP("the file system keeps no log of the mount reports (testfs does)");
+        return true;
+    }
+
     // Reported after the mount and before the unmount
-    read_mount_log(log);
     bool ok = dmvfs_mount_fs(fs_name, "/lst", NULL) && dmvfs_unmount_fs("/lst");
     ok = ok && read_mount_log(log) && strcmp(log, "+/lst\n-/lst\n") == 0;
     if (!ok) {
@@ -988,7 +994,7 @@ void run_all_tests(void)
     // PWD tests (run in both modes)
     test_pwd_operations();
 
-    // Mount report tests (testfs keeps the reports, read through a file it creates - writable mode only)
+    // Mount report tests (testfs keeps the reports, read through a file it creates - writable mode only; skipped for the others)
     if (!read_only_mode) {
         test_mount_reports();
     }
